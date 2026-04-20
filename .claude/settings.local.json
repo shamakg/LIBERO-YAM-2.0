@@ -3,7 +3,16 @@
     "allow": [
       "Bash(grep -E \"^d|\\\\.py$|\\\\.toml$|\\\\.txt$\")",
       "Bash(grep -E \"^d|\\\\.py$\")",
-      "Bash(python3 *)"
+      "Bash(python3 *)",
+      "Bash(grep -E \"\\\\.py$\")",
+      "Bash(python scripts/demo_libero_scene.py)",
+      "Bash(python -c \"import sys; print\\(sys.executable\\)\")",
+      "Read(//mnt/spare-ssd/syu/Yam-sim/**)",
+      "Read(//mnt/spare-ssd/syu/miniconda3/**)",
+      "Read(//home/syx/anaconda3/**)",
+      "Read(//home/syx/miniconda3/**)",
+      "Bash(/mnt/spare-ssd/syu/Yam-sim/graph-as-policy/.venv/bin/python *)",
+      "Bash(MUJOCO_GL=egl /mnt/spare-ssd/syu/Yam-sim/graph-as-policy/.venv/bin/python scripts/demo_libero_scene.py)"
     ]
   }
 }

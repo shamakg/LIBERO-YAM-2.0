@@ -151,10 +151,10 @@ def _collect_object_specs(problem: dict) -> list[tuple[str, str, tuple, tuple]]:
         cls = _resolve_category(cat)
         obj = cls(name=name)
         quat = tuple(getattr(cls, "CATEGORY_DEFAULT_QUAT", (1.0, 0.0, 0.0, 0.0)))
-        # bottom_z_offset is computed in the object's LOCAL frame (before quat
-        # is applied). Rotate the bottom_site's local position by the default
-        # quat to find the bottom of the oriented mesh in world-up direction.
-        world_bot_z = _rotate_z_component(quat, obj.bottom_z_offset())
+        # Compute the world-z of the lowest collision-geom corner after the
+        # body rotation is applied, so the oriented mesh rests on the table
+        # regardless of which of its local axes ends up vertical.
+        world_bot_z = obj.bottom_world_z(quat)
         lift = max(-world_bot_z, 0.0) + CLEARANCE_EPS
         pos = TABLE_TOP + np.array([0.5 * (xmin + xmax), 0.5 * (ymin + ymax), lift])
         return tuple(pos), quat
@@ -213,18 +213,3 @@ def _collect_asset_keys(asset_el: ET.Element) -> set[tuple[str, str]]:
     return keys
 
 
-def _rotate_z_component(quat_wxyz: tuple[float, float, float, float], local_z: float) -> float:
-    """Return the world-z component of the local point (0, 0, local_z)
-    after applying the rotation represented by (w, x, y, z) quat.
-
-    Used to figure out where an object's `bottom_site` ends up after the
-    category-level upright rotation, so we can lift the body just enough for
-    the rotated bottom to rest on the table.
-    """
-    w, x, y, z = quat_wxyz
-    # Quaternion rotation of (0, 0, local_z): apply v' = q · v · q⁻¹.
-    # For (0, 0, z_loc), the world result is:
-    #   x_w = 2 * (x*z + w*y) * z_loc
-    #   y_w = 2 * (y*z - w*x) * z_loc
-    #   z_w = (1 - 2*(x² + y²)) * z_loc
-    return (1.0 - 2.0 * (x * x + y * y)) * local_z

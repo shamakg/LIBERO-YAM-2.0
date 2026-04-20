@@ -107,32 +107,41 @@ class MJCFObject:
         default = self._root.find("default")
         return [copy.deepcopy(c) for c in default] if default is not None else []
 
-    def bottom_z_offset(self) -> float:
-        """Return the local-frame z of the bottom-most extent of the object.
+    def bottom_world_z(self, body_quat: Sequence[float] = (1.0, 0.0, 0.0, 0.0)) -> float:
+        """Return the minimum world-frame z of the collision geoms relative to
+        the body origin, after rotating the body by `body_quat` (w, x, y, z).
 
-        LIBERO-PRO object XMLs conventionally ship a `<site name="bottom_site">`
-        that marks the point which should sit on the supporting surface. We
-        prefer that; if missing, fall back to the minimum-z of any geom in the
-        body (rough, ignores rotation).
+        Walks every collision geom under the root <body>, builds a conservative
+        set of extremal sample points per geom (box corners, axis-aligned
+        extents for spheres/capsules/cylinders), transforms each through the
+        geom's own pos/quat and then the body rotation, and returns the lowest
+        world-z. Mesh/visual geoms (group="1" or contype=conaffinity=0) are
+        skipped. Returns 0.0 if no usable geoms are found.
         """
         wb = self._root.find("worldbody")
         if wb is None:
             return 0.0
-        for el in wb.iter("site"):
-            nm = el.get("name", "")
-            if nm == "bottom_site" or nm.endswith("_bottom_site"):
-                pos = el.get("pos", "0 0 0").split()
-                if len(pos) == 3:
-                    return float(pos[2])
-        # Fallback: scan geoms and take the minimum z pos component.
-        z_candidates = []
+        bq = np.asarray(body_quat, dtype=float)
+        min_z: float | None = None
         for g in wb.iter("geom"):
-            pos = g.get("pos")
-            if pos:
-                parts = pos.split()
-                if len(parts) == 3:
-                    z_candidates.append(float(parts[2]))
-        return min(z_candidates) if z_candidates else 0.0
+            if _is_visual_only(g):
+                continue
+            corners = _geom_local_extents(g)
+            if corners is None:
+                continue
+            gpos = np.array(
+                [float(v) for v in g.get("pos", "0 0 0").split()], dtype=float
+            )
+            gquat = np.array(
+                [float(v) for v in g.get("quat", "1 0 0 0").split()], dtype=float
+            )
+            # geom-local -> parent body frame: rotate by gquat, translate by gpos
+            parent = np.array([_quat_rotate(gquat, c) for c in corners]) + gpos
+            # parent body -> world (rotation only, we want z relative to origin)
+            world_z = np.array([_quat_rotate(bq, p)[2] for p in parent])
+            z = float(world_z.min())
+            min_z = z if min_z is None else min(min_z, z)
+        return 0.0 if min_z is None else min_z
 
 
 def _fmt(vec: Sequence[float]) -> str:
@@ -148,6 +157,69 @@ def _rename_freejoint(body: ET.Element, new_name: str) -> None:
 
 
 _NAMESPACE_REF_ATTRS = ("mesh", "material", "texture", "target", "class")
+
+
+def _is_visual_only(geom: ET.Element) -> bool:
+    if geom.get("type") == "mesh":
+        return True
+    if geom.get("group") == "1":
+        return True
+    if geom.get("contype") == "0" and geom.get("conaffinity") == "0":
+        return True
+    return False
+
+
+def _geom_local_extents(geom: ET.Element) -> np.ndarray | None:
+    """Return an (N, 3) array of sample points in geom-local frame that bound
+    the geom along all axes. Supports box/sphere/capsule/cylinder. Returns None
+    for unsupported types."""
+    size_attr = geom.get("size", "").split()
+    if not size_attr:
+        return None
+    size = [float(v) for v in size_attr]
+    gtype = geom.get("type", "sphere")
+    if gtype == "box" and len(size) >= 3:
+        sx, sy, sz = size[0], size[1], size[2]
+        return np.array(
+            [
+                [x, y, z]
+                for x in (-sx, sx)
+                for y in (-sy, sy)
+                for z in (-sz, sz)
+            ],
+            dtype=float,
+        )
+    if gtype == "sphere" and len(size) >= 1:
+        r = size[0]
+        return np.array(
+            [[r, 0, 0], [-r, 0, 0], [0, r, 0], [0, -r, 0], [0, 0, r], [0, 0, -r]],
+            dtype=float,
+        )
+    if gtype in ("capsule", "cylinder") and len(size) >= 2:
+        r, half_len = size[0], size[1]
+        # Principal axis is local z; extents r radially + half_len axially.
+        return np.array(
+            [
+                [r, 0, half_len], [-r, 0, half_len], [0, r, half_len], [0, -r, half_len],
+                [r, 0, -half_len], [-r, 0, -half_len], [0, r, -half_len], [0, -r, -half_len],
+            ],
+            dtype=float,
+        )
+    return None
+
+
+def _quat_rotate(q: Sequence[float], v: Sequence[float]) -> np.ndarray:
+    """Rotate 3-vector v by quaternion q=(w, x, y, z)."""
+    w, x, y, z = float(q[0]), float(q[1]), float(q[2]), float(q[3])
+    vx, vy, vz = float(v[0]), float(v[1]), float(v[2])
+    return np.array(
+        [
+            (1 - 2 * (y * y + z * z)) * vx + 2 * (x * y - w * z) * vy + 2 * (x * z + w * y) * vz,
+            2 * (x * y + w * z) * vx + (1 - 2 * (x * x + z * z)) * vy + 2 * (y * z - w * x) * vz,
+            2 * (x * z - w * y) * vx + 2 * (y * z + w * x) * vy + (1 - 2 * (x * x + y * y)) * vz,
+        ],
+        dtype=float,
+    )
 
 
 def _namespace_refs(root: ET.Element, ns: str) -> None:
