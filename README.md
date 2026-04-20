@@ -51,3 +51,7 @@ Two wrapper-level adaptations in `ControlEnv`:
 - **New scene/background**: drop `my_scene.xml` under `libero_yam/assets/scenes/`,
   register a problem subclass with `@register_problem`.
 - **New task**: author BDDL under `libero_yam/bddl_files/<suite>/*.bddl`.
+
+
+## oracle code using curobo
+`/mnt/spare-ssd/syu/Yam-sim/graph-as-policy/.venv/bin/python scripts/oracle_pick_cream_cheese.py`

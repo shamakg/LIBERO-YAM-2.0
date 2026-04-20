@@ -209,8 +209,17 @@ def _geom_local_extents(geom: ET.Element) -> np.ndarray | None:
 
 
 def _quat_rotate(q: Sequence[float], v: Sequence[float]) -> np.ndarray:
-    """Rotate 3-vector v by quaternion q=(w, x, y, z)."""
+    """Rotate 3-vector v by quaternion q=(w, x, y, z).
+
+    MuJoCo normalises <body|geom quat="..."> at compile time, so authored
+    values like "0.00707 0 0.00707 0" that MuJoCo reads as 90° about Y
+    must be treated the same here — otherwise bottom_world_z ignores the
+    rotation and lifts the body by the wrong extent.
+    """
     w, x, y, z = float(q[0]), float(q[1]), float(q[2]), float(q[3])
+    n = (w * w + x * x + y * y + z * z) ** 0.5
+    if n > 0.0 and abs(n - 1.0) > 1e-9:
+        w, x, y, z = w / n, x / n, y / n, z / n
     vx, vy, vz = float(v[0]), float(v[1]), float(v[2])
     return np.array(
         [

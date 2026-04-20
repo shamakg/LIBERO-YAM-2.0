@@ -61,8 +61,50 @@ class ControlEnv:
             control_decimation=control_decimation,
         )
         self._apply_yaml_gains()
+        self._restore_single_box_prop_inertia()
         self._build_qvel_indices()
         self._limit_warned = False
+
+    # ------------------------------------------------------------------
+    # The arena sets compiler boundinertia="0.001"; butter and cream_cheese
+    # are thin ~10 g slabs whose real principal inertias are ~1e-6, so
+    # MuJoCo clips them up to an isotropic 1e-3. That makes the body behave
+    # like a featureless sphere — contact torque spins it forever. Detect
+    # single-collision-box props and overwrite body inertia / mass with
+    # physical values computed from the box's own size.
+    # ------------------------------------------------------------------
+    def _restore_single_box_prop_inertia(self):
+        m = self.env.model
+        density = 1000.0
+        for category, names in self.problem.get("objects", {}).items():
+            for nm in names:
+                inner_bid = mujoco.mj_name2id(
+                    m, mujoco.mjtObj.mjOBJ_BODY, f"{nm}__object"
+                )
+                if inner_bid < 0:
+                    continue
+                box_gids: list[int] = []
+                for gid in range(m.ngeom):
+                    if int(m.geom_bodyid[gid]) != inner_bid:
+                        continue
+                    if int(m.geom_type[gid]) == mujoco.mjtGeom.mjGEOM_BOX:
+                        box_gids.append(gid)
+                if len(box_gids) != 1:
+                    continue
+                gid = box_gids[0]
+                a, b, c = (float(s) for s in m.geom_size[gid])
+                mass = density * 8.0 * a * b * c
+                m.body_mass[inner_bid] = mass
+                m.body_inertia[inner_bid] = np.array(
+                    [
+                        mass / 3.0 * (b * b + c * c),
+                        mass / 3.0 * (a * a + c * c),
+                        mass / 3.0 * (a * a + b * b),
+                    ],
+                    dtype=np.float64,
+                )
+                m.body_ipos[inner_bid] = m.geom_pos[gid]
+                m.body_iquat[inner_bid] = m.geom_quat[gid]
 
         problem_name = self.problem.get("problem_name", "libero_yam_tabletop_manipulation")
         try:

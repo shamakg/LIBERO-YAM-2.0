@@ -31,7 +31,7 @@ def compose_scene(problem: dict) -> Path:
 
     cache_key = _hash_key(arena_name, object_specs)
     out_path = CACHE_DIR / f"{arena_name}__{cache_key}.xml"
-    if out_path.exists():
+    if _is_valid_cached_scene(out_path):
         return out_path
 
     tree = ET.parse(str(arena_xml))
@@ -88,7 +88,9 @@ def compose_scene(problem: dict) -> Path:
         worldbody_el.append(obj.load_body(pos=pos, quat=quat))
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    tree.write(str(out_path), xml_declaration=False, encoding="unicode")
+    tmp_path = out_path.with_suffix(out_path.suffix + ".tmp")
+    tree.write(str(tmp_path), xml_declaration=False, encoding="unicode")
+    tmp_path.replace(out_path)
     return out_path
 
 
@@ -125,7 +127,7 @@ def _collect_object_specs(problem: dict) -> list[tuple[str, str, tuple, tuple]]:
     init = problem.get("initial_state", [])
 
     # World position of the play_table top surface.
-    TABLE_TOP = np.array([0.6, 0.0, 0.755])
+    TABLE_TOP = np.array([0.6, 0.0, 0.75])
     CLEARANCE_EPS = 0.003  # tiny air gap so objects drop onto the table, not through it
 
     def _resolve_category(cat: str):
@@ -213,3 +215,13 @@ def _collect_asset_keys(asset_el: ET.Element) -> set[tuple[str, str]]:
     return keys
 
 
+def _is_valid_cached_scene(path: Path) -> bool:
+    if not path.exists():
+        return False
+    try:
+        if path.stat().st_size == 0:
+            return False
+        ET.parse(str(path))
+        return True
+    except (OSError, ET.ParseError):
+        return False
