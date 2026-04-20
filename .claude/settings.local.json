@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -E \"^d|\\\\.py$|\\\\.toml$|\\\\.txt$\")",
+      "Bash(grep -E \"^d|\\\\.py$\")",
+      "Bash(python3 *)"
+    ]
+  }
+}

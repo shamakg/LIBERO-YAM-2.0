@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "libero_yam"
+version = "0.1.0"
+description = "BDDL-driven bimanual-YAM simulation benchmark, controller-identical to robots_realtime sim"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{name = "LIBERO-YAM authors"}]
+dependencies = [
+    "mujoco>=3.1",
+    "gymnasium",
+    "numpy",
+    "bddl",
+    "future",
+    "easydict",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "torch", "h5py", "imageio"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["libero_yam*"]
+
+[tool.setuptools.package-data]
+libero_yam = [
+    "assets/**/*",
+    "bddl_files/**/*",
+    "init_files/**/*",
+]

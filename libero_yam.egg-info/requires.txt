@@ -1,0 +1,13 @@
+mujoco>=3.1
+gymnasium
+numpy
+bddl
+future
+easydict
+pyyaml
+
+[dev]
+pytest
+torch
+h5py
+imageio

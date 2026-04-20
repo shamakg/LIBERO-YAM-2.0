@@ -1,0 +1,21 @@
+(define (problem pick_up_cube)
+  (:domain robosuite)
+  (:language pick up the red cube)
+  (:fixtures
+    libero_yam_tabletop_base_style - arena
+  )
+  (:objects
+    red_cube - cube
+  )
+  (:obj_of_interest
+    red_cube
+  )
+  (:init
+    (pose red_cube (0.55 0.15 0.78) (1.0 0.0 0.0 0.0))
+  )
+  (:goal
+    (and
+      (up red_cube)
+    )
+  )
+)

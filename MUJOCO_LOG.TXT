@@ -1,0 +1,3 @@
+Mon Apr 20 01:41:00 2026
+WARNING: Insufficient arena memory for the number of constraints generated. Increase arena memory allocation above 16M bytes. Time = 0.0000.
+
