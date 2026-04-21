@@ -22,17 +22,13 @@ import os
 
 os.environ.setdefault("MUJOCO_GL", "egl")
 
-import sys
 from pathlib import Path
 
 import imageio.v2 as imageio
 import mujoco
 import numpy as np
 
-# cuRobo wrapper lives in graph-as-policy's third_party tree.
-_GAP = Path("/mnt/spare-ssd/syu/Yam-sim/graph-as-policy")
-sys.path.insert(0, str(_GAP / "third_party"))
-import curobo_api  # noqa: E402
+import yam_ik  # noqa: E402
 
 from libero_yam import BDDL_FILES_PATH  # noqa: E402
 from libero_yam.envs import ControlEnv  # noqa: E402
@@ -122,7 +118,7 @@ def solve_left_ik(
     rel_pos, rel_quat = world_target_to_base_frame(
         tcp_pos_world, tcp_quat_world_wxyz, base_pos, base_quat
     )
-    ok, sol = curobo_api.solve_ik(
+    ok, sol = yam_ik.solve_ik(
         target_position=rel_pos,
         target_quat_wxyz=rel_quat,
         robot_file="yam.yml",
@@ -249,7 +245,7 @@ def move_to_tcp(
 
 def main():
     bddl = BDDL_FILES_PATH / "libero_yam_tabletop" / "pick_alphabet_soup_into_basket.bddl"
-    out_dir = Path("/mnt/spare-ssd/syu/Yam-sim/LIBERO-YAM")
+    out_dir = Path("/home/syu/LIBERO-YAM")
 
     env = ControlEnv(
         bddl_file=bddl, render_cameras=True,
@@ -264,6 +260,13 @@ def main():
     m.geom_solref[m.geom_solref[:, 0] < 0.02, 0] = 0.02
     m.geom_solimp[:, 0] = np.minimum(m.geom_solimp[:, 0], 0.9)
     m.geom_solimp[:, 1] = np.minimum(m.geom_solimp[:, 1], 0.95)
+
+    # Stiffen gripper PD so fingers hold open during fast arm motions.
+    for side in ("left", "right"):
+        grip_act = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_ACTUATOR, f"{side}_gripper")
+        m.actuator_gainprm[grip_act, 0] = 80.0
+        m.actuator_biasprm[grip_act, 1] = -80.0
+        m.actuator_biasprm[grip_act, 2] = -5.0
 
     # Let the scene finish settling from its authored poses.
     state_hold = obs["state"].copy()
@@ -303,7 +306,7 @@ def main():
     # Transport the grasped object at a fixed world-z.
     HOVER_DZ_CC = 0.04
     GRASP_DZ    = 0.01
-    TRANSPORT_Z = 0.85
+    TRANSPORT_Z = 0.92
     BASKET_DROP_DZ = 0.075  # release height — above basket floor, below rim
 
     align_above_cc = np.array([cc_pos[0], cc_pos[1], cc_pos[2] + HOVER_DZ_CC])
@@ -345,7 +348,8 @@ def main():
     #   6. Descend + release.
     waypoints = [
         ("above_cc",       align_above_cc, 1.0, 40, 15),
-        ("descend_grasp",  grasp_pose,     1.0, 25, 25),
+        ("descend_grasp",  grasp_pose,     1.0, 25, 15),
+        ("open_at_grasp",  grasp_pose,     1.0,  0, 30),  # let gripper re-open & settle
         ("close",          grasp_pose,     0.0, 10, 30),
         ("lift",           lift_pose,      0.0, 25, 10),
         ("hold_after_lift", lift_pose,     0.0,  0, pause_after_lift_steps),

@@ -5,37 +5,37 @@
       (cream_region
         (:target floor)
         (:ranges (
-          (-0.27 0.32 -0.19 0.40)
-        ))
-      )
-      (milk_region
-        (:target floor)
-        (:ranges (
-          (-0.27 0.22 -0.19 0.30)
-        ))
-      )
-      (butter_region
-        (:target floor)
-        (:ranges (
-          (-0.17 0.32 -0.09 0.40)
-        ))
-      )
-      (soup_region
-        (:target floor)
-        (:ranges (
-          (-0.17 0.22 -0.09 0.30)
-        ))
-      )
-      (tomato_region
-        (:target floor)
-        (:ranges (
-          (-0.07 0.32 0.01 0.40)
+          (-0.18 0.12 -0.10 0.20)
         ))
       )
       (basket_region
         (:target floor)
         (:ranges (
-          (-0.07 0.22 0.01 0.30)
+          (-0.18 -0.04 -0.10 0.04)
+        ))
+      )
+      (soup_region
+        (:target floor)
+        (:ranges (
+          (-0.18 -0.20 -0.10 -0.12)
+        ))
+      )
+      (milk_region
+        (:target floor)
+        (:ranges (
+          (-0.02 0.12 0.06 0.20)
+        ))
+      )
+      (butter_region
+        (:target floor)
+        (:ranges (
+          (-0.02 -0.04 0.06 0.04)
+        ))
+      )
+      (tomato_region
+        (:target floor)
+        (:ranges (
+          (-0.02 -0.20 0.06 -0.12)
         ))
       )
     )
