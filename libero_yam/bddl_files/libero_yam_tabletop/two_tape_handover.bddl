@@ -1,0 +1,44 @@
+(define (problem LIBERO_Tabletop_Manipulation)
+  (:domain robosuite)
+  (:language Pick up the yellow tape with Arm 0 and hand it over to Arm 1, then place it on top of the duct tape.)
+    (:regions
+      (yellow_tape_region
+          (:target floor)
+          (:ranges (
+              (-0.2 0.25 0.1 0.5)
+            )
+          )
+      )
+      (duct_tape_region
+          (:target floor)
+          (:ranges (
+              (-0.2 -0.5 0.1 -0.25)
+            )
+          )
+      )
+    )
+
+  (:fixtures
+    libero_yam_tabletop_base_style - arena
+  )
+
+  (:objects
+    yellow_tape_1 - yellow_tape
+    duct_tape_1 - duct_tape
+  )
+
+  (:obj_of_interest
+    yellow_tape_1
+    duct_tape_1
+  )
+
+  (:init
+    (On yellow_tape_1 yellow_tape_region)
+    (On duct_tape_1 duct_tape_region)
+  )
+
+  (:goal
+    (and (On yellow_tape_1 duct_tape_1))
+  )
+
+)

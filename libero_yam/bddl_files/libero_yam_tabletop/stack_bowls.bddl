@@ -1,0 +1,24 @@
+(define (problem stack_bowls)
+  (:domain robosuite)
+  (:language stack the yellow bowl on the gray bowl)
+  (:fixtures
+    libero_yam_tabletop_base_style - arena
+  )
+  (:objects
+    yellow_bowl_1 - yellow_akita_bowl
+    gray_bowl_1 - gray_akita_bowl
+  )
+  (:obj_of_interest
+    yellow_bowl_1
+    gray_bowl_1
+  )
+  (:init
+    (pose yellow_bowl_1 (0.50 0.25 0.78) (1.0 0.0 0.0 0.0))
+    (pose gray_bowl_1 (0.50 0.42 0.78) (1.0 0.0 0.0 0.0))
+  )
+  (:goal
+    (and
+      (on yellow_bowl_1 gray_bowl_1)
+    )
+  )
+)

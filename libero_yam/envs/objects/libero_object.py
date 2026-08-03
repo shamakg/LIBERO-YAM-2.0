@@ -41,6 +41,7 @@ def _make(category: str, default_quat=_Q_RX90, asset_dir: str | None = None,
     return _Cls
 
 
+AkitaBlackBowl   = register_object(type("AkitaBlackBowl",   (_make("akita_black_bowl",  default_quat=_Q_IDENT),), {}))
 AlphabetSoup     = register_object(type("AlphabetSoup",     (_make("alphabet_soup",     default_quat=_Q_RX90),),  {}))
 Basket           = register_object(type("Basket",           (_make("basket",            default_quat=_Q_IDENT),), {}))
 BbqSauce         = register_object(type("BbqSauce",         (_make("bbq_sauce",         default_quat=_Q_RX90),),  {}))
@@ -52,3 +53,5 @@ Milk             = register_object(type("Milk",             (_make("milk",      
 OrangeJuice      = register_object(type("OrangeJuice",      (_make("orange_juice",      default_quat=_Q_RX90),),  {}))
 SaladDressing    = register_object(type("SaladDressing",    (_make("salad_dressing",    default_quat=_Q_RX90),),  {}))
 TomatoSauce      = register_object(type("TomatoSauce",      (_make("tomato_sauce",      default_quat=_Q_RX90),),  {}))
+YellowAkitaBowl  = register_object(type("YellowAkitaBowl",  (_make("yellow_akita_bowl", default_quat=_Q_IDENT),), {}))
+GrayAkitaBowl    = register_object(type("GrayAkitaBowl",    (_make("gray_akita_bowl",   default_quat=_Q_IDENT),), {}))

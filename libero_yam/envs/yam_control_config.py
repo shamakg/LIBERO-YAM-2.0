@@ -45,3 +45,19 @@ class YamControlConfig:
         assert self.arm_joint_limits.shape == (6, 2), (
             f"arm_joint_limits must be (6,2), got {self.arm_joint_limits.shape}"
         )
+
+    @classmethod
+    def scripted_motion(cls) -> "YamControlConfig":
+        """Stiffer gains for scripted/oracle motion in simulation.
+
+        The deployed real-robot gains (kp=10 on wrists) are tuned for
+        compliance and safety on hardware; for scripted position control in
+        sim they produce large tracking errors. These gains match the config
+        used in scripts/demo_oracle_pick.py. Pass the result to ControlEnv
+        and also call ``relax_actuator_forcerange`` so the higher kp doesn't
+        saturate the XML ±28 Nm caps.
+        """
+        return cls(
+            kp=np.array([250, 250, 250, 120, 120, 120, 80], dtype=float),
+            kd=np.array([12, 12, 12, 5, 5, 5, 2], dtype=float),
+        )

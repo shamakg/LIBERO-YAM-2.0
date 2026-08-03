@@ -170,6 +170,49 @@
       </geometry>
     </collision>
   </link>
+  <!-- Finger links (children of link_6, matching MuJoCo yam.xml) -->
+  <link name="link_left_finger">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.05"/>
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+    </inertial>
+    <collision>
+      <origin xyz="-0.03 -0.05 0.045" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.07 0.06 0.04"/>
+      </geometry>
+    </collision>
+  </link>
+  <link name="link_right_finger">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.05"/>
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+    </inertial>
+    <collision>
+      <origin xyz="-0.03 0.0 -0.045" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.07 0.06 0.04"/>
+      </geometry>
+    </collision>
+  </link>
+  <!-- Finger joints (prismatic, slide along local z which maps to link_6 x) -->
+  <joint name="left_finger" type="prismatic">
+    <origin xyz="-0.037 0.0392 0.0605" rpy="0 1.5707963267948966 0"/>
+    <parent link="link_6"/>
+    <child link="link_left_finger"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="100" velocity="1.0" lower="-0.00205" upper="0.0475"/>
+  </joint>
+  <joint name="right_finger" type="prismatic">
+    <origin xyz="0.037 -0.0392 0.0605" rpy="0 1.5707963267948966 0"/>
+    <parent link="link_6"/>
+    <child link="link_right_finger"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="100" velocity="1.0" lower="-0.0475" upper="0.00205"/>
+    <mimic joint="left_finger" multiplier="-1" offset="0"/>
+  </joint>
   <!-- Joint from link_5 to link_6 -->
   <joint name="joint6" type="revolute">
     <origin xyz="-4.0742e-16 0.0353 0.0395" rpy="-1.5708 3.81639e-16 4.68582e-15"/>

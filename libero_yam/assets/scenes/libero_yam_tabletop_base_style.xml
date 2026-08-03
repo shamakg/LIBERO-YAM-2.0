@@ -82,6 +82,15 @@
     <!-- Floor -->
     <geom name="floor" size="0 0 0.05" type="plane" rgba="0.75 0.75 0.75 1"/>
 
+    <!-- Perception primary: fixed elevated 3/4 "front" view of the table (az 0,
+         elev -35, aimed at the table centre). Frames both tape sides symmetrically
+         with no left-right tilt. Baked from the MuJoCo free-camera pose (see
+         scratchpad/extract_cam.py). RGB-D back-projection is angle-agnostic, so an
+         angled view is fine for geometry; the two wrist cams (left/right) are the
+         occlusion backup, fused by the multiview perceive skill. -->
+    <camera name="agentview" pos="0.88 0 1.36490"
+            xyaxes="0 1 0  -0.83900 0 0.54500" fovy="72"/>
+
     <!-- Gate/station structure (visual) -->
     <geom type="mesh" contype="0" conaffinity="0" group="2" density="0" rgba="0.60 0.62 0.68 1" mesh="base_visual_gate"/>
     <geom size="0.2975 0.65 0.375" pos="0 0 0.375" type="box" group="3" rgba="1 0 0 0.0"/>

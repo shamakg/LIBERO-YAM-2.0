@@ -1,0 +1,21 @@
+(define (problem pick_up_bowl)
+  (:domain robosuite)
+  (:language pick up the black bowl)
+  (:fixtures
+    libero_yam_tabletop_base_style - arena
+  )
+  (:objects
+    black_bowl_1 - akita_black_bowl
+  )
+  (:obj_of_interest
+    black_bowl_1
+  )
+  (:init
+    (pose black_bowl_1 (0.50 0.25 0.78) (1.0 0.0 0.0 0.0))
+  )
+  (:goal
+    (and
+      (up black_bowl_1)
+    )
+  )
+)

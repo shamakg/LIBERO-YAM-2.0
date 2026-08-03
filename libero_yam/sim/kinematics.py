@@ -93,3 +93,32 @@ def arm_base_world_pose(env, arm_id: int) -> tuple[np.ndarray, np.ndarray]:
         np.asarray(data.xpos[bid], dtype=np.float64).copy(),
         np.asarray(data.xquat[bid], dtype=np.float64).copy(),
     )
+
+
+def arm_joint_limits_from_model(env) -> np.ndarray:
+    """Read the URDF mechanical joint limits for one arm from the MuJoCo model.
+
+    Returns shape (6, 2) array of [lo, hi] in radians, using the left arm's
+    joint names (both arms are symmetric). This is the ground-truth range that
+    cuRobo solves within — use it as ``YamControlConfig.arm_joint_limits`` so
+    the ControlEnv soft-clip never fires on valid IK solutions.
+    """
+    model, _ = _model_data(env)
+    jnt_ids = [
+        mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, f"left_joint{j}")
+        for j in range(1, 7)
+    ]
+    return np.array([model.jnt_range[jid] for jid in jnt_ids], dtype=float)
+
+
+def relax_actuator_forcerange(env, limit: float = 280.0) -> None:
+    """Set all arm + gripper actuator force caps to ±limit (Nm).
+
+    The XML ships ±28 Nm which saturates under scripted-motion gains
+    (kp=250). 10× headroom (280 Nm) matches scripts/demo_oracle_pick.py.
+    """
+    model, _ = _model_data(env)
+    for side in ("left", "right"):
+        for name in [f"{side}_joint{j}" for j in range(1, 7)] + [f"{side}_gripper"]:
+            aid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, name)
+            model.actuator_forcerange[aid] = [-limit, limit]

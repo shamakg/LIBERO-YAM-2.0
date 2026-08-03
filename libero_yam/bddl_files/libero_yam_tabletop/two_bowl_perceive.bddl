@@ -1,0 +1,44 @@
+(define (problem LIBERO_Tabletop_Manipulation)
+  (:domain robosuite)
+  (:language Perceive the yellow bowl and the gray bowl.)
+    (:regions
+      (yellow_bowl_region
+          (:target floor)
+          (:ranges (
+              (-0.2 0.25 0.1 0.5)
+            )
+          )
+      )
+      (gray_bowl_region
+          (:target floor)
+          (:ranges (
+              (-0.2 -0.5 0.1 -0.25)
+            )
+          )
+      )
+    )
+
+  (:fixtures
+    libero_yam_tabletop_base_style - arena
+  )
+
+  (:objects
+    yellow_bowl_1 - yellow_bowl
+    gray_bowl_1 - gray_bowl
+  )
+
+  (:obj_of_interest
+    yellow_bowl_1
+    gray_bowl_1
+  )
+
+  (:init
+    (On yellow_bowl_1 yellow_bowl_region)
+    (On gray_bowl_1 gray_bowl_region)
+  )
+
+  (:goal
+    (and (On yellow_bowl_1 gray_bowl_region))
+  )
+
+)

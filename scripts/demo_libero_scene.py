@@ -29,8 +29,8 @@ def tile_frames(imgs: dict) -> np.ndarray:
 
 
 def main():
-    bddl = BDDL_FILES_PATH / "libero_yam_tabletop" / "pick_alphabet_soup_into_basket.bddl"
-    out_dir = Path("/mnt/spare-ssd/syu/Yam-sim/LIBERO-YAM")
+    bddl = BDDL_FILES_PATH / "libero_yam_tabletop" / "two_tape_handover.bddl"
+    out_dir = Path("/home/shamakg/gap/LIBERO-YAM/outputs")
 
     env = ControlEnv(
         bddl_file=bddl, render_cameras=True,
@@ -48,15 +48,17 @@ def main():
     m.geom_solimp[:, 0] = np.minimum(m.geom_solimp[:, 0], 0.9)
     m.geom_solimp[:, 1] = np.minimum(m.geom_solimp[:, 1], 0.95)
 
-    # Lift every BDDL object into the sky. Stagger heights so they don't
-    # interpenetrate mid-air before the physics solver sees them.
+    # Lift every BDDL object a short way above its resting pose and let it drop
+    # to settle. Staggered so they don't interpenetrate mid-air. Keep this small:
+    # a big drop makes flat objects (e.g. the tape spools) bounce onto their rim
+    # and tip — a few cm settles cleanly.
     object_names = [nm for names in env.problem["objects"].values() for nm in names]
     for i, nm in enumerate(object_names):
         jid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, f"{nm}_joint")
         if jid < 0:
             continue
         qadr = m.jnt_qposadr[jid]
-        d.qpos[qadr + 2] += 0.5 + 0.08 * i
+        d.qpos[qadr + 2] += 0.03 + 0.02 * i
     mujoco.mj_forward(m, d)
 
     print("BDDL objects lifted to:")

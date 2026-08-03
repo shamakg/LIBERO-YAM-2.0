@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+UNKNOWN.egg-info/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+
+# Simulation / experiment artifacts
+outputs/
+MUJOCO_LOG.TXT
+*.bak
+
+# OS / editor
+.DS_Store
